@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17251f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pocket Ledger">
+<title>Pocket Ledger</title>
+<style>
+:root{--bg:#f4f5f1;--card:#fff;--ink:#1d2923;--muted:#718078;--line:#e5e9e3;--green:#276749;--green2:#e7f2eb;--red:#b94b45;--red2:#faecea;--gold:#b78a43;--shadow:0 8px 28px rgba(25,45,34,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#17251f;color:#fff;padding:22px 18px 28px} .wrap{max-width:980px;margin:auto} .top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:21px;font-weight:800;letter-spacing:.2px}.brand span{color:#b9d5c2}.date{font-size:12px;color:#c3d0c8}
+main{max-width:980px;margin:-8px auto 40px;padding:0 16px}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:var(--shadow)}.metric-label{color:var(--muted);font-size:12px}.metric{font-size:clamp(22px,4vw,30px);font-weight:800;margin-top:5px;letter-spacing:-.7px}.green{color:var(--green)}.red{color:var(--red)}
+.tabs{display:flex;gap:7px;margin:20px 0 14px;overflow:auto}.tab{border:1px solid var(--line);background:#fff;color:var(--muted);padding:9px 14px;border-radius:999px;font-weight:650;white-space:nowrap;cursor:pointer}.tab.active{background:#20392c;color:#fff;border-color:#20392c}
+.panel{display:none}.panel.active{display:block}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 13px}.section-head h2{font-size:18px;margin:0}.muted{color:var(--muted);font-size:13px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:12px;color:var(--muted);font-weight:700}input,select{width:100%;padding:12px;border:1px solid #dce3dc;border-radius:10px;background:#fff;color:var(--ink);font:inherit;outline:none}input:focus,select:focus{border-color:#609477;box-shadow:0 0 0 3px #e7f2eb}
+button{border:0;border-radius:10px;padding:11px 15px;font:inherit;font-weight:700;cursor:pointer}.primary{background:#276749;color:#fff}.secondary{background:#edf2ed;color:#294333}.danger{background:var(--red2);color:var(--red)}.small{padding:7px 10px;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.balancebar{height:9px;border-radius:99px;background:#edf0eb;overflow:hidden;margin-top:12px}.balancebar>div{height:100%;background:#b78a43;width:0}
+.list{margin-top:12px}.tx{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.tx:last-child{border-bottom:0}.dot{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#edf2ed;font-size:17px;flex:none}.txmain{min-width:0;flex:1}.txname{font-weight:700;overflow-wrap:anywhere}.txmeta{font-size:12px;color:var(--muted)}.txamount{font-weight:800;white-space:nowrap}.empty{text-align:center;padding:30px;color:var(--muted)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.filters input,.filters select{max-width:220px}
+.reportgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.statsgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.statbig{font-size:clamp(20px,4vw,27px);font-weight:800;margin-top:5px}.chart{display:flex;align-items:flex-end;gap:10px;height:155px;padding:16px 4px 0;border-bottom:1px solid var(--line)}.chartcol{flex:1;min-width:0;text-align:center;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}.chartbar{width:min(34px,75%);min-height:3px;background:#5b8d6c;border-radius:7px 7px 2px 2px}.chartlabel{font-size:10px;color:var(--muted)}.chartvalue{font-size:10px;color:var(--muted);white-space:nowrap}.installbtn{background:#d7e9dc;color:#20392c;padding:8px 11px;font-size:12px}.topright{display:flex;align-items:center;gap:10px}.reportrow{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);gap:10px}.reportrow:last-child{border:0}.bartrack{height:7px;background:#edf0eb;border-radius:99px;margin-top:5px;overflow:hidden}.barfill{height:100%;background:#5b8d6c;border-radius:99px}
+footer{text-align:center;color:#8b978f;font-size:11px;padding:20px}
+@media(max-width:620px){.summary{grid-template-columns:1fr 1fr}.summary .card:first-child{grid-column:1/-1}.formgrid,.reportgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.section-head{align-items:flex-start;flex-direction:column}.filters input,.filters select{max-width:none;flex:1;min-width:130px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><div class="brand">Pocket <span>Ledger</span></div><div class="topright"><button class="installbtn" id="installBtn" hidden>Install app</button><div class="date" id="todayLabel"></div></div></div></header>
+<main>
+  <section class="summary">
+    <div class="card"><div class="metric-label">Available balance</div><div class="metric green" id="balance">₱95.00</div><div class="muted" id="balanceHint">Your current money</div></div>
+    <div class="card"><div class="metric-label">Income recorded</div><div class="metric green" id="income">₱400.00</div></div>
+    <div class="card"><div class="metric-label">Expenses recorded</div><div class="metric red" id="expenses">₱305.00</div></div>
+  </section>
+  <div class="balancebar"><div id="spentBar"></div></div>
+  <div class="tabs">
+    <button class="tab active" data-tab="transactions">Transactions</button>
+    <button class="tab" data-tab="add">Add entry</button>
+    <button class="tab" data-tab="reports">Reports</button>
+    <button class="tab" data-tab="stats">Stats</button>
+  </div>
+
+  <section class="panel active" id="transactions">
+    <div class="section-head"><div><h2>Transaction history</h2><div class="muted" id="countLabel">6 expenses · 1 opening balance</div></div><button class="secondary" id="exportBtn">Export CSV ↓</button></div>
+    <div class="filters">
+      <input id="search" placeholder="Search transactions…" aria-label="Search transactions">
+      <select id="typeFilter"><option value="all">All types</option><option value="income">Income</option><option value="expense">Expenses</option></select>
+      <input id="monthFilter" type="month" aria-label="Filter by month">
+    </div>
+    <div class="card list" id="transactionList"></div>
+  </section>
+
+  <section class="panel" id="add">
+    <div class="section-head"><div><h2>Add a transaction</h2><div class="muted">Your balance updates automatically.</div></div></div>
+    <div class="card">
+      <form id="entryForm">
+        <div class="formgrid">
+          <div class="field"><label for="entryType">TYPE</label><select id="entryType"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+          <div class="field"><label for="amount">AMOUNT (₱)</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></div>
+          <div class="field"><label for="description">DESCRIPTION</label><input id="description" maxlength="80" placeholder="e.g. Lunch, salary" required></div>
+          <div class="field"><label for="category">CATEGORY</label><select id="category"><option>Food</option><option>Transport</option><option>Personal care</option><option>Entertainment</option><option>Shopping</option><option>Bills</option><option>Education</option><option>Other</option><option>Starting balance</option></select></div>
+          <div class="field full"><label for="entryDate">DATE</label><input id="entryDate" type="date" required></div>
+        </div>
+        <div class="actions"><button class="primary" type="submit">Save transaction</button><button class="secondary" type="reset">Clear</button></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="panel" id="reports">
+    <div class="section-head"><div><h2>Reports</h2><div class="muted">A breakdown of your recorded money.</div></div><select id="reportMonth" style="max-width:190px"><option value="all">All time</option></select></div>
+    <div class="reportgrid">
+      <div class="card"><div class="metric-label">Income</div><div class="metric green" id="reportIncome">₱400.00</div></div>
+      <div class="card"><div class="metric-label">Expenses</div><div class="metric red" id="reportExpenses">₱305.00</div></div>
+      <div class="card"><div class="metric-label">Net for selected period</div><div class="metric" id="reportNet">₱95.00</div></div>
+      <div class="card"><div class="metric-label">Number of entries</div><div class="metric" id="reportCount">7</div></div>
+      <div class="card" style="grid-column:1/-1"><strong>Expenses by category</strong><div id="categoryReport" style="margin-top:10px"></div></div>
+    </div>
+  </section>
+  <section class="panel" id="stats">
+    <div class="section-head"><div><h2>Your statistics</h2><div class="muted">Spending patterns from your saved transactions.</div></div><select id="statsPeriod" style="max-width:190px"><option value="all">All time</option><option value="month">This month</option></select></div>
+    <div class="statsgrid">
+      <div class="card"><div class="metric-label">Largest expense</div><div class="statbig red" id="largestExpense">₱75.00</div><div class="muted" id="largestLabel">Food</div></div>
+      <div class="card"><div class="metric-label">Average expense</div><div class="statbig" id="averageExpense">₱50.83</div><div class="muted">Per expense entry</div></div>
+      <div class="card"><div class="metric-label">Savings rate</div><div class="statbig green" id="savingsRate">23.75%</div><div class="muted">Net balance ÷ income</div></div>
+      <div class="card"><div class="metric-label">Expense entries</div><div class="statbig" id="expenseEntries">6</div><div class="muted" id="incomeEntries">1 income entry</div></div>
+    </div>
+    <div class="card" style="margin-top:12px"><strong>Monthly spending trend</strong><div class="muted">Last six months with recorded activity</div><div class="chart" id="monthlyChart"></div></div>
+    <div class="card" style="margin-top:12px"><strong>Quick insight</strong><div id="quickInsight" class="muted" style="margin-top:8px">Your biggest expense is ₱75.00.</div></div>
+  </section>
+
+  <footer>Stored on this device · No account required · Export CSV for a backup</footer>
+</main>
+<script>
+(() => {
+const KEY='pocketLedgerTransactions_v1';
+const seed=[
+ {id:'opening-20261221',type:'income',amount:400,description:'Starting balance',category:'Starting balance',date:'2026-12-21',locked:true},
+ {id:'seed-1',type:'expense',amount:50,description:'Pen and ledger',category:'Education',date:'2026-12-21'},
+ {id:'seed-2',type:'expense',amount:75,description:'Valorant 3D print',category:'Entertainment',date:'2026-12-21'},
+ {id:'seed-3',type:'expense',amount:15,description:"Tom's token",category:'Other',date:'2026-12-21'},
+ {id:'seed-4',type:'expense',amount:40,description:'Transport',category:'Transport',date:'2026-12-21'},
+ {id:'seed-5',type:'expense',amount:50,description:'Soap',category:'Personal care',date:'2026-12-21'},
+ {id:'seed-6',type:'expense',amount:75,description:'Food',category:'Food',date:'2026-12-21'}
+];
+let entries;
+try { const saved=localStorage.getItem(KEY); entries=saved?JSON.parse(saved):seed; if(!Array.isArray(entries)) entries=seed; }
+catch(e){ entries=seed; }
+const $=id=>document.getElementById(id);
+const money=n=>'₱'+Number(n||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(entries));}catch(e){alert('Could not save to this browser. Check device storage settings.');}};
+const totals=(list)=>list.reduce((a,t)=>{a[t.type]+=Number(t.amount);return a},{income:0,expense:0});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icons={Food:'🍜',Transport:'🚌','Personal care':'🧼',Entertainment:'🎮',Shopping:'🛍️',Bills:'🧾',Education:'📚',Other:'•','Starting balance':'💰'};
+function render(){
+ const t=totals(entries),bal=t.income-t.expense;
+ $('balance').textContent=money(bal);$('income').textContent=money(t.income);$('expenses').textContent=money(t.expense);
+ $('balance').className='metric '+(bal>=0?'green':'red');
+ $('balanceHint').textContent=bal>=0?'Your current money':'You have spent more than your recorded income';
+ $('spentBar').style.width=(t.income?Math.min(100,t.expense/t.income*100):0)+'%';
+ $('countLabel').textContent=`${entries.filter(x=>x.type==='expense').length} expenses · ${entries.filter(x=>x.type==='income').length} income entries`;
+ renderList();renderReports();renderStats();
+}
+function renderList(){
+ const q=$('search').value.toLowerCase(),type=$('typeFilter').value,month=$('monthFilter').value;
+ const list=[...entries].sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id))).filter(x=>(!q||(x.description+' '+x.category).toLowerCase().includes(q))&&(type==='all'||x.type===type)&&(!month||x.date.startsWith(month)));
+ $('transactionList').innerHTML=list.length?list.map(x=>`<div class="tx"><div class="dot">${icons[x.category]||'•'}</div><div class="txmain"><div class="txname">${esc(x.description)}</div><div class="txmeta">${esc(x.category)} · ${esc(x.date)} · ${x.type==='income'?'Income':'Expense'}</div></div><div class="txamount ${x.type==='income'?'green':'red'}">${x.type==='income'?'+':'−'}${money(x.amount)}</div>${x.locked?'':'<button class="danger small" data-delete="'+esc(x.id)+'" aria-label="Delete '+esc(x.description)+'">×</button>'}</div>`).join(''):'<div class="empty">No matching transactions.</div>';
+}
+function renderReports(){
+ const months=[...new Set(entries.map(x=>x.date.slice(0,7)))].sort().reverse(),select=$('reportMonth'),old=select.value;
+ select.innerHTML='<option value="all">All time</option>'+months.map(m=>`<option value="${m}">${new Date(m+'-02').toLocaleDateString('en',{month:'long',year:'numeric'})}</option>`).join('');
+ select.value=months.includes(old)?old:'all';
+ const m=select.value,list=entries.filter(x=>m==='all'||x.date.startsWith(m)),t=totals(list);
+ $('reportIncome').textContent=money(t.income);$('reportExpenses').textContent=money(t.expense);
+ $('reportNet').textContent=money(t.income-t.expense);$('reportNet').className='metric '+(t.income>=t.expense?'green':'red');$('reportCount').textContent=list.length;
+ const cats={};list.filter(x=>x.type==='expense').forEach(x=>cats[x.category]=(cats[x.category]||0)+Number(x.amount));
+ const sorted=Object.entries(cats).sort((a,b)=>b[1]-a[1]),max=Math.max(1,...sorted.map(x=>x[1]));
+ $('categoryReport').innerHTML=sorted.length?sorted.map(([name,val])=>`<div class="reportrow"><div style="flex:1"><div>${esc(name)}</div><div class="bartrack"><div class="barfill" style="width:${val/max*100}%"></div></div></div><strong>${money(val)}</strong></div>`).join(''):'<div class="muted">No expenses in this period.</div>';
+}
+function renderStats(){
+ const period=$('statsPeriod').value,now=today(),month=now.slice(0,7);
+ const list=entries.filter(x=>period==='all'||x.date.startsWith(month)),expenses=list.filter(x=>x.type==='expense'),income=list.filter(x=>x.type==='income');
+ const expenseTotal=expenses.reduce((s,x)=>s+Number(x.amount),0),incomeTotal=income.reduce((s,x)=>s+Number(x.amount),0);
+ const biggest=expenses.slice().sort((a,b)=>b.amount-a.amount)[0];
+ $('largestExpense').textContent=biggest?money(biggest.amount):'₱0.00';$('largestLabel').textContent=biggest?biggest.description:'No expenses yet';
+ $('averageExpense').textContent=money(expenses.length?expenseTotal/expenses.length:0);
+ $('savingsRate').textContent=(incomeTotal?((incomeTotal-expenseTotal)/incomeTotal*100):0).toFixed(1)+'%';
+ $('expenseEntries').textContent=expenses.length;$('incomeEntries').textContent=income.length+' income '+(income.length===1?'entry':'entries');
+ const monthKeys=[...new Set(entries.map(x=>x.date.slice(0,7)))].sort().slice(-6);
+ const vals=monthKeys.map(m=>({m,total:entries.filter(x=>x.type==='expense'&&x.date.startsWith(m)).reduce((s,x)=>s+Number(x.amount),0)}));
+ const max=Math.max(1,...vals.map(x=>x.total));
+ $('monthlyChart').innerHTML=vals.length?vals.map(x=>`<div class="chartcol"><div class="chartvalue">${x.total?money(x.total).replace('.00',''): '₱0'}</div><div class="chartbar" style="height:${Math.max(3,x.total/max*92)}px"></div><div class="chartlabel">${new Date(x.m+'-02').toLocaleDateString('en',{month:'short'})}</div></div>`).join(''):'<div class="muted">No data yet.</div>';
+ if(!expenses.length)$('quickInsight').textContent='No expenses recorded in this period yet.';
+ else if(biggest)$('quickInsight').textContent=`Your largest expense is “${biggest.description}” at ${money(biggest.amount)}. Your recorded expenses total ${money(expenseTotal)} across ${expenses.length} ${expenses.length===1?'entry':'entries'}.`;
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{function renderStats(){
+ const period=$('statsPeriod').value,now=today(),month=now.slice(0,7);
+ const list=entries.filter(x=>period==='all'||x.date.startsWith(month)),expenses=list.filter(x=>x.type==='expense'),income=list.filter(x=>x.type==='income');
+ const expenseTotal=expenses.reduce((s,x)=>s+Number(x.amount),0),incomeTotal=income.reduce((s,x)=>s+Number(x.amount),0);
+ const biggest=expenses.slice().sort((a,b)=>b.amount-a.amount)[0];
+ $('largestExpense').textContent=biggest?money(biggest.amount):'₱0.00';$('largestLabel').textContent=biggest?biggest.description:'No expenses yet';
+ $('averageExpense').textContent=money(expenses.length?expenseTotal/expenses.length:0);
+ $('savingsRate').textContent=(incomeTotal?((incomeTotal-expenseTotal)/incomeTotal*100):0).toFixed(1)+'%';
+ $('expenseEntries').textContent=expenses.length;$('incomeEntries').textContent=income.length+' income '+(income.length===1?'entry':'entries');
+ const monthKeys=[...new Set(entries.map(x=>x.date.slice(0,7)))].sort().slice(-6);
+ const vals=monthKeys.map(m=>({m,total:entries.filter(x=>x.type==='expense'&&x.date.startsWith(m)).reduce((s,x)=>s+Number(x.amount),0)}));
+ const max=Math.max(1,...vals.map(x=>x.total));
+ $('monthlyChart').innerHTML=vals.length?vals.map(x=>`<div class="chartcol"><div class="chartvalue">${x.total?money(x.total).replace('.00',''): '₱0'}</div><div class="chartbar" style="height:${Math.max(3,x.total/max*92)}px"></div><div class="chartlabel">${new Date(x.m+'-02').toLocaleDateString('en',{month:'short'})}</div></div>`).join(''):'<div class="muted">No data yet.</div>';
+ if(!expenses.length)$('quickInsight').textContent='No expenses recorded in this period yet.';
+ else if(biggest)$('quickInsight').textContent=`Your largest expense is “${biggest.description}” at ${money(biggest.amount)}. Your recorded expenses total ${money(expenseTotal)} across ${expenses.length} ${expenses.length===1?'entry':'entries'}.`;
+}
+document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));}));
+$('entryDate').value=today();$('todayLabel').textContent=new Date().toLocaleDateString('en-PH',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+$('entryForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number($('amount').value),description=$('description').value.trim();if(!(amount>0)||!description)return;entries.push({id:'tx-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),type:$('entryType').value,amount,description,category:$('category').value,date:$('entryDate').value});save();e.target.reset();$('entryDate').value=today();render();document.querySelector('[data-tab="transactions"]').click();});
+['search','typeFilter','monthFilter'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',renderList));
+$('reportMonth').addEventListener('change',renderReports);
+$('statsPeriod').addEventListener('change',renderStats);
+$('transactionList').addEventListener('click',e=>{const b=e.target.closest('[data-delete]');if(!b)return;const item=entries.find(x=>x.id===b.dataset.delete);if(!item||item.locked)return;if(confirm(`Delete "${item.description}"?`)){entries=entries.filter(x=>x.id!==item.id);save();render();}});
+$('exportBtn').addEventListener('click',()=>{const rows=[['Date','Type','Description','Category','Amount (PHP)'],...entries.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date,x.type,x.description,x.category,x.amount])];const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='pocket-ledger-'+today()+'.csv';a.click();URL.revokeObjectURL(url);});
+render();
+let installPrompt=null;const installBtn=$('installBtn');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installBtn.hidden=false;});
+installBtn.addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installBtn.hidden=true;});
+window.addEventListener('appinstalled',()=>{installBtn.hidden=true;});
+if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Offline setup unavailable',err)));}
+})();
+</script>
+</body>
+</html>
